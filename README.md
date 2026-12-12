@@ -1,22 +1,14 @@
-# SJF (Shortest Job First, no apropiativo) en C
+# SJF (no apropiativo) en C
 
-- **Asignatura:** ITID452 Sistemas Operativos
-- **Actividad:** SPE02 Taller de algoritmos de planificación de CPU (Etapa 1, trabajo individual)
+- **Asignatura:** Sistemas Operativos
+- **Actividad:** SPE02 Taller de algoritmos de planificación de CPU
 - **Algoritmo asignado:** SJF (no apropiativo)
 - **Estudiante:** Emily Chalacán
 - **Docente:** José Naranjo
-- **Fecha:** Diciembre de 2026
 
 ## Descripción del algoritmo
 
 SJF es un algoritmo de planificación de CPU. Cada vez que el procesador queda libre, se examinan los procesos que ya llegaron a la cola de listos y se asigna la CPU al que tiene la menor ráfaga. Es no apropiativo: una vez que un proceso obtiene la CPU, la conserva hasta terminar su ráfaga, aunque llegue otro más corto durante su ejecución.
-
-Se aplican las convenciones obligatorias del taller (sección 4.2):
-
-1. Desempate: si dos procesos tienen la misma ráfaga, se elige el que llegó primero; si persiste el empate, el que aparece primero en la tabla de entrada.
-2. El cambio de contexto no consume tiempo.
-3. Si no hay procesos listos, la CPU permanece ociosa hasta la llegada del siguiente proceso.
-4. Las ráfagas se conocen de antemano y todos los tiempos son enteros no negativos.
 
 SJF reduce el tiempo de espera promedio respecto de FCFS, pero puede provocar inanición de los procesos largos y requiere conocer o estimar la ráfaga antes de la ejecución.
 
@@ -41,7 +33,8 @@ La carpeta `pruebas/` contiene los tres conjuntos de datos validados, de modo qu
 
 ### 1. Ejemplo modelo
 
-Datos: P1 (0, 7), P2 (2, 4), P3 (4, 1), P4 (5, 4). El resultado coincide con la resolución SJF de la guía del taller.
+Datos: P1 (0, 7), P2 (2, 4), P3 (4, 1), P4 (5, 4). 
+El resultado coincide con la resolución SJF de la guía del taller.
 
 ```
 Diagrama de Gantt:
@@ -60,7 +53,8 @@ Respuesta promedio: 4.00
 
 ### 2. Ejemplo propio
 
-Datos: P1 (0, 6), P2 (2, 8), P3 (3, 4), P4 (4, 4), P5 (6, 2), P6 (26, 3). El resultado coincide con la resolución manual de la ficha técnica. P3 y P4 empatan en ráfaga y se elige P3 por haber llegado primero; entre los instantes 24 y 26 no hay procesos listos, por lo que la CPU permanece ociosa.
+Datos: P1 (0, 6), P2 (2, 8), P3 (3, 4), P4 (4, 4), P5 (6, 2), P6 (26, 3). 
+El resultado coincide con la resolución manual de la ficha técnica. P3 y P4 empatan en ráfaga y se elige P3 por haber llegado primero; entre los instantes 24 y 26 no hay procesos listos, por lo que la CPU permanece ociosa.
 
 ```
 Diagrama de Gantt:
@@ -81,7 +75,8 @@ Respuesta promedio: 4.50
 
 ### 3. Ejemplo comparativo común
 
-Datos: P1 (0, 6), P2 (2, 2), P3 (3, 8), P4 (5, 3), P5 (7, 4). El resultado coincide con la resolución manual de la ficha técnica.
+Datos: P1 (0, 6), P2 (2, 2), P3 (3, 8), P4 (5, 3), P5 (7, 4). 
+El resultado coincide con la resolución manual de la ficha técnica.
 
 ```
 Diagrama de Gantt:
