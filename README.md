@@ -1,4 +1,4 @@
-# SJF (no apropiativo) en C
+# Shortest Job First (no apropiativo) en C
 
 - **Asignatura:** Sistemas Operativos
 - **Actividad:** SPE02 Taller de algoritmos de planificación de CPU
