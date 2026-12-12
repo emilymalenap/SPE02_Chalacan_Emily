@@ -1,36 +1,47 @@
 # SJF (Shortest Job First, no apropiativo) en C
 
 - **Asignatura:** ITID452 Sistemas Operativos
-- **Actividad:** SPE02 Taller de algoritmos de planificación (modalidad B)
-- **Nombre:** Emily Chalacán
+- **Actividad:** SPE02 Taller de algoritmos de planificación de CPU (Etapa 1, trabajo individual)
+- **Algoritmo asignado:** SJF (no apropiativo)
+- **Estudiante:** Emily Chalacán
+- **Docente:** José Naranjo
 - **Fecha:** Diciembre de 2026
 
 ## Descripción del algoritmo
 
-SJF es un algoritmo de planificación de CPU. Cada vez que el procesador queda libre, el sistema mira cuáles procesos ya llegaron y le da la CPU al que tiene la ráfaga más corta. Es no apropiativo: una vez que un proceso empieza, usa la CPU hasta terminar su ráfaga, aunque llegue otro más corto mientras tanto.
+SJF es un algoritmo de planificación de CPU. Cada vez que el procesador queda libre, se examinan los procesos que ya llegaron a la cola de listos y se asigna la CPU al que tiene la menor ráfaga. Es no apropiativo: una vez que un proceso obtiene la CPU, la conserva hasta terminar su ráfaga, aunque llegue otro más corto durante su ejecución.
 
-Si dos procesos empatan en ráfaga, se elige el que llegó primero y, si también empatan en llegada, el que aparece antes en la tabla de datos. El cambio de contexto no consume tiempo, y si no hay ningún proceso listo la CPU queda ociosa hasta la siguiente llegada.
+Se aplican las convenciones obligatorias del taller (sección 4.2):
 
-Con SJF baja el tiempo de espera promedio, pero los procesos largos pueden quedarse esperando mucho si siguen llegando procesos cortos (inanición). Además necesita conocer la ráfaga de antemano.
+1. Desempate: si dos procesos tienen la misma ráfaga, se elige el que llegó primero; si persiste el empate, el que aparece primero en la tabla de entrada.
+2. El cambio de contexto no consume tiempo.
+3. Si no hay procesos listos, la CPU permanece ociosa hasta la llegada del siguiente proceso.
+4. Las ráfagas se conocen de antemano y todos los tiempos son enteros no negativos.
 
-## Cómo compilar y ejecutar
+SJF reduce el tiempo de espera promedio respecto de FCFS, pero puede provocar inanición de los procesos largos y requiere conocer o estimar la ráfaga antes de la ejecución.
+
+## Compilación y ejecución
 
 ```bash
 gcc -Wall -Wextra -o sjf sjf.c
 ./sjf
 ```
 
-El programa pide el número de procesos (máximo 10) y, para cada uno, nombre, llegada y ráfaga separados por espacios. Los procesos se ingresan ordenados por tiempo de llegada. Al final muestra el diagrama de Gantt con la notación `P1[0-6]`, una tabla con Fin, Espera, Retorno y Respuesta, y los tres promedios con dos decimales.
+El programa solicita el número de procesos (1 a 10) y, para cada proceso, el nombre, el instante de llegada y la ráfaga, separados por espacios. Los procesos deben ingresarse ordenados por tiempo de llegada. Al finalizar imprime el diagrama de Gantt con la notación `P1[0-6]`, la tabla con Fin, Espera, Retorno y Respuesta, y los tres promedios con dos decimales.
 
-También se puede probar sin escribir los datos a mano:
+La carpeta `pruebas/` contiene los tres conjuntos de datos validados, de modo que no es necesario digitarlos:
 
 ```bash
-printf "4\nP1 0 7\nP2 2 4\nP3 4 1\nP4 5 4\n" | ./sjf
+./sjf < pruebas/modelo.txt
+./sjf < pruebas/propio.txt
+./sjf < pruebas/comun.txt
 ```
 
-## Salida del ejemplo modelo
+## Validación con los tres conjuntos
 
-Datos: P1 (0, 7), P2 (2, 4), P3 (4, 1), P4 (5, 4). Coincide con la resolución de la guía del taller.
+### 1. Ejemplo modelo
+
+Datos: P1 (0, 7), P2 (2, 4), P3 (4, 1), P4 (5, 4). El resultado coincide con la resolución SJF de la guía del taller.
 
 ```
 Diagrama de Gantt:
@@ -47,9 +58,9 @@ Retorno promedio:   8.00
 Respuesta promedio: 4.00
 ```
 
-## Salida de mi ejemplo propio
+### 2. Ejemplo propio
 
-Datos: P1 (0, 6), P2 (2, 8), P3 (3, 4), P4 (4, 4), P5 (6, 2), P6 (26, 3). Coincide con el desarrollo hecho a mano en el informe. P3 y P4 empatan en ráfaga y gana P3 por haber llegado primero; entre 24 y 26 no hay procesos listos, por eso aparece la CPU ociosa.
+Datos: P1 (0, 6), P2 (2, 8), P3 (3, 4), P4 (4, 4), P5 (6, 2), P6 (26, 3). El resultado coincide con la resolución manual de la ficha técnica. P3 y P4 empatan en ráfaga y se elige P3 por haber llegado primero; entre los instantes 24 y 26 no hay procesos listos, por lo que la CPU permanece ociosa.
 
 ```
 Diagrama de Gantt:
@@ -68,10 +79,30 @@ Retorno promedio:   9.00
 Respuesta promedio: 4.50
 ```
 
+### 3. Ejemplo comparativo común
+
+Datos: P1 (0, 6), P2 (2, 2), P3 (3, 8), P4 (5, 3), P5 (7, 4). El resultado coincide con la resolución manual de la ficha técnica.
+
+```
+Diagrama de Gantt:
+P1[0-6] P2[6-8] P4[8-11] P5[11-15] P3[15-23]
+
+Proceso    Fin      Espera   Retorno  Respuesta 
+P1         6        0        6        0         
+P2         8        4        6        4         
+P3         23       12       20       12        
+P4         11       3        6        3         
+P5         15       4        8        4         
+
+Espera promedio:    4.60
+Retorno promedio:   9.20
+Respuesta promedio: 4.60
+```
+
 ## Conclusiones
 
-- El programa reproduce los resultados del ejemplo modelo y de mi ejemplo resuelto a mano, así que la lógica de selección y el cálculo de métricas están bien.
-- Lo más delicado fue el desempate: usar una comparación estricta (`<`) al buscar la menor ráfaga hace que, en un empate, se conserve el proceso que va primero en la tabla, que es el que llegó antes.
-- El caso de la CPU ociosa hay que tratarlo aparte, porque si no hay procesos listos el tiempo debe saltar a la siguiente llegada y no quedarse en un ciclo.
-- En SJF la espera y la respuesta coinciden en cada proceso, porque al ser no apropiativo nunca vuelve a la cola después de empezar.
-- P2 del ejemplo propio muestra el riesgo de inanición: por tener la ráfaga más larga, esperó 14 unidades mientras pasaban procesos más cortos.
+- El programa reproduce los resultados del ejemplo modelo, del ejemplo propio y del ejemplo comparativo común, lo que valida la lógica de selección y el cálculo de las métricas.
+- El desempate se resuelve con una comparación estricta (`<`) al buscar la menor ráfaga, de modo que, ante un empate, se conserva el proceso que aparece primero en la tabla, es decir, el que llegó antes.
+- El caso de la CPU ociosa requiere un tratamiento separado: cuando no hay procesos listos, el tiempo avanza directamente hasta la siguiente llegada.
+- En SJF no apropiativo la espera y la respuesta coinciden en cada proceso, porque un proceso que obtiene la CPU no vuelve a la cola de listos.
+- En el ejemplo común, P3 (ráfaga 8) es el proceso más perjudicado, con 12 unidades de espera, lo que ilustra el riesgo de inanición de los procesos largos.
