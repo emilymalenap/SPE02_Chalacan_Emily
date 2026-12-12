@@ -2,34 +2,25 @@
 
 - **Asignatura:** Sistemas Operativos
 - **Actividad:** SPE02 Taller de algoritmos de planificación de CPU
-- **Algoritmo asignado:** SJF (no apropiativo)
 - **Estudiante:** Emily Chalacán
-- **Docente:** José Naranjo
 
-## Descripción del algoritmo
+## ¿Cómo funciona SJF?
+Cuando la CPU queda libre, se escoge el proceso que ya llegó y tiene la ráfaga más corta. Una vez que empieza, termina su ráfaga sin que nadie lo interrumpa.
 
-SJF es un algoritmo de planificación de CPU. Cada vez que el procesador queda libre, se examinan los procesos que ya llegaron a la cola de listos y se asigna la CPU al que tiene la menor ráfaga. Es no apropiativo: una vez que un proceso obtiene la CPU, la conserva hasta terminar su ráfaga, aunque llegue otro más corto durante su ejecución.
-
-SJF reduce el tiempo de espera promedio respecto de FCFS, pero puede provocar inanición de los procesos largos y requiere conocer o estimar la ráfaga antes de la ejecución.
+Reglas que sigue el programa:
+- Si dos procesos tienen la misma ráfaga, va primero el que llegó antes.
+- El cambio de contexto no gasta tiempo.
+- Si no hay procesos listos, la CPU espera hasta que llegue el siguiente.
 
 ## Compilación y ejecución
 
-```bash
+El programa solicita el número de procesos (1 a 10) y, para cada proceso, el nombre, el instante de llegada y la ráfaga, separados por espacios. Los procesos deben ingresarse ordenados por tiempo de llegada. Al finalizar imprime el diagrama de Gantt con la notación `P1[0-6]`, la tabla con Fin, Espera, Retorno y Respuesta, y los tres promedios con dos decimales.
+
+```
 gcc -Wall -Wextra -o sjf sjf.c
 ./sjf
 ```
-
-El programa solicita el número de procesos (1 a 10) y, para cada proceso, el nombre, el instante de llegada y la ráfaga, separados por espacios. Los procesos deben ingresarse ordenados por tiempo de llegada. Al finalizar imprime el diagrama de Gantt con la notación `P1[0-6]`, la tabla con Fin, Espera, Retorno y Respuesta, y los tres promedios con dos decimales.
-
-La carpeta `pruebas/` contiene los tres conjuntos de datos validados, de modo que no es necesario digitarlos:
-
-```bash
-./sjf < pruebas/modelo.txt
-./sjf < pruebas/propio.txt
-./sjf < pruebas/comun.txt
-```
-
-## Validación con los tres conjuntos
+## Resultados
 
 ### 1. Ejemplo modelo
 
@@ -96,8 +87,8 @@ Respuesta promedio: 4.60
 
 ## Conclusiones
 
-- El programa reproduce los resultados del ejemplo modelo, del ejemplo propio y del ejemplo comparativo común, lo que valida la lógica de selección y el cálculo de las métricas.
-- El desempate se resuelve con una comparación estricta (`<`) al buscar la menor ráfaga, de modo que, ante un empate, se conserva el proceso que aparece primero en la tabla, es decir, el que llegó antes.
+- Los resultados del programa coinciden con los tres ejemplos resueltos a mano.
+- Lo más delicado fue el empate y el caso de la CPU ociosa..
 - El caso de la CPU ociosa requiere un tratamiento separado: cuando no hay procesos listos, el tiempo avanza directamente hasta la siguiente llegada.
-- En SJF no apropiativo la espera y la respuesta coinciden en cada proceso, porque un proceso que obtiene la CPU no vuelve a la cola de listos.
-- En el ejemplo común, P3 (ráfaga 8) es el proceso más perjudicado, con 12 unidades de espera, lo que ilustra el riesgo de inanición de los procesos largos.
+- En SJF la espera y la respuesta salen iguales, porque un proceso no vuelve a la cola cuando ya empezó.
+- P3 del ejemplo común espera 12 unidades por tener la ráfaga más larga. Así se ve cómo SJF puede dejar esperando a los procesos largos.
